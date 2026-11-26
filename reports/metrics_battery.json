@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "start": "2026-08-01",
+    "end": "2026-10-31",
+    "days": 92,
+    "battery": "1.0 MW / 2.0 MWh, RTE 90%, SoC 10%-90%"
+  },
+  "oracle LP (perfect foresight)": {
+    "revenue_jpy": 2324567.120674674,
+    "revenue_jpy_per_day": 25267.03392037689,
+    "pct_of_oracle": 1.0,
+    "gap_to_oracle_pct": 0.0,
+    "discharged_mwh": 238.6282881961547
+  },
+  "forecast (q50) LP": {
+    "revenue_jpy": 1554370.449153769,
+    "revenue_jpy_per_day": 16895.330969062707,
+    "pct_of_oracle": 0.6686709260099292,
+    "gap_to_oracle_pct": 0.33132907399007083,
+    "discharged_mwh": 178.44250164239293
+  },
+  "rule: charge 10:00 / discharge 17:00": {
+    "revenue_jpy": 1094573.9748898568,
+    "revenue_jpy_per_day": 11897.54320532453,
+    "pct_of_oracle": 0.470872174502826,
+    "gap_to_oracle_pct": 0.5291278254971741,
+    "discharged_mwh": 139.6461814730357
+  }
+}

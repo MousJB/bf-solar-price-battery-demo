@@ -1,0 +1,82 @@
+# Global configuration — every script reads this file.
+seed: 42
+
+period:
+  start: "2023-04-01"        # first delivery day downloaded
+  end: "2026-10-31"          # last delivery day (last complete month)
+
+gate_closure:
+  # JEPX day-ahead gate closure: bids for delivery day D close at D-1 10:00 JST.
+  hour: 10                   # every feature must be known before D-1 10:00 JST
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  reports: reports
+  figures: reports/figures
+
+data:
+  tepco:
+    # FY2023 yearly file (hourly, unit 万kWh) + monthly files from 2024-02 (30 min, MW avg)
+    yearly_url: "https://www.tepco.co.jp/forecast/html/images/area-{fy}.csv"
+    monthly_url: "https://www.tepco.co.jp/forecast/html/images/eria_jukyu_{yyyymm}_03.csv"
+    yearly_fys: [2023]
+    monthly_from: "2024-02"   # FY2023 yearly file stops at 2024-01
+  jepx:
+    page: "https://www.jepx.jp/electricpower/market-data/spot/"
+    download: "https://www.jepx.jp/_download.php"
+    fiscal_years: [2023, 2024, 2025, 2026]
+  weather:
+    # Several Kanto points: TEPCO solar fleet is spread over the whole area, not only Tokyo city.
+    points:
+      tokyo:      [35.69, 139.69]
+      chiba:      [35.61, 140.12]
+      mito:       [36.37, 140.47]
+      utsunomiya: [36.56, 139.88]
+      maebashi:   [36.39, 139.06]
+    variables: [shortwave_radiation, direct_radiation, diffuse_radiation, cloud_cover, temperature_2m]
+    # previous_day2 = value forecast 48 h before valid time -> issued before D-1 10:00 for every hour of D
+    forecast_lead: previous_day2
+    previous_runs_url: "https://previous-runs-api.open-meteo.com/v1/forecast"
+    archive_url: "https://archive-api.open-meteo.com/v1/archive"
+
+solar:
+  quantiles: [0.1, 0.5, 0.9]
+  initial_train_months: 12   # first test month = start + 12 months
+  refit_every_months: 1      # walk-forward, expanding window
+  lgbm:
+    n_estimators: 600
+    learning_rate: 0.03
+    num_leaves: 31
+    min_child_samples: 40
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    verbose: -1
+
+price:
+  quantiles: [0.1, 0.5, 0.9]
+  initial_train_months: 6    # counted from first month with out-of-sample solar forecasts
+  refit_every_months: 1
+  lgbm:
+    n_estimators: 500
+    learning_rate: 0.03
+    num_leaves: 31
+    min_child_samples: 40
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    verbose: -1
+
+battery:
+  power_mw: 1.0
+  energy_mwh: 2.0
+  roundtrip_efficiency: 0.90   # split symmetrically: sqrt(0.9) on charge and on discharge
+  soc_min: 0.10
+  soc_max: 0.90
+  soc_start: 0.10              # each day starts and ends at SoC >= soc_start (daily cycle)
+  dt_hours: 0.5
+  backtest_months: 3           # last 3 months of the period
+  rule:
+    charge_from: "10:00"       # charge at full power from this time until full
+    discharge_from: "17:00"    # discharge at full power from this time until empty
